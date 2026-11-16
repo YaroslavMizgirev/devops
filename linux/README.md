@@ -8,7 +8,11 @@
 
 ```bash
 apt update
+```
+```bash
 apt install git
+```
+```bash
 source ~/.bashrc
 ```
 
@@ -18,11 +22,17 @@ source ~/.bashrc
 
 ```bash
 apt update
-apt install chrony
-systemctl enable --now chrony
-chronyc tracking
-# Информационно: В утилите chrony (как и в любом другом NTP-клиенте или сервере) нет понятия часового пояса.
 ```
+```bash
+apt install chrony
+```
+```bash
+systemctl enable --now chrony
+```
+```bash
+chronyc tracking
+```
+Информационно: В утилите chrony (как и в любом другом NTP-клиенте или сервере) нет понятия часового пояса.
 
 ### Timezone
 
@@ -36,14 +46,23 @@ timedatectl set-timezone Africa/Nairobi
 
 ```bash
 adduser newuser
-
+```
+```bash
 usermod -aG sudo newuser
-
+```
+```bash
 mkdir -p /home/newuser/.ssh
+```
+```bash
 vi /home/newuser/.ssh/authorized_keys
-
+```
+```bash
 chmod 700 /home/newuser/.ssh
+```
+```bash
 chmod 600 /home/newuser/.ssh/authorized_keys
+```
+```bash
 chown -R newuser:newuser /home/newuser/.ssh
 ```
 
@@ -62,9 +81,14 @@ ListenStream=[::]:2222
 
 ```bash
 systemctl daemon-reload
+```
+```bash
 systemctl restart ssh.socket
-
+```
+```bash
 systemctl status ssh.socket
+```
+```bash
 sudo ss -tlnp | grep :2222
 ```
 
@@ -72,13 +96,19 @@ sudo ss -tlnp | grep :2222
 
 ```bash
 apt update
+```
+```bash
 apt install ufw
-
+```
+```bash
 #ufw default deny incoming
 #ufw default allow outgoing
 ufw allow 2222/tcp
-
+```
+```bash
 ufw enable
+```
+```bash
 ufw status verbose
 ```
 
@@ -86,8 +116,11 @@ ufw status verbose
 
 ```bash
 apt update
+```
+```bash
 apt install fail2ban
-
+```
+```bash
 vi /etc/fail2ban/jail.local
 ```
 
@@ -102,5 +135,7 @@ backend = systemd
 
 ```bash
 systemctl restart fail2ban
+```
+```bash
 fail2ban-client status sshd
 ```
