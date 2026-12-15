@@ -98,18 +98,29 @@ sudo ss -tlnp | grep :2222
 apt update
 ```
 ```bash
-apt install ufw
+sudo apt install ufw
 ```
 ```bash
-#ufw default deny incoming
-#ufw default allow outgoing
-ufw allow 2222/tcp
+sudo ufw status verbose
 ```
 ```bash
-ufw enable
+sudo ufw show added
+```
+
+```bash
+sudo ufw default deny incoming
 ```
 ```bash
-ufw status verbose
+sudo ufw default allow outgoing
+```
+```bash
+sudo ufw allow from <ipv4>/32 to any port 22 proto tcp
+```
+```bash
+sudo ufw enable
+```
+```bash
+sudo ufw status verbose
 ```
 
 ## FILE2BAN
