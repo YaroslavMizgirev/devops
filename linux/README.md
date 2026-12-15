@@ -118,24 +118,41 @@ ufw status verbose
 apt update
 ```
 ```bash
-apt install fail2ban
+sudo apt install fail2ban python3-systemd
 ```
 ```bash
-vi /etc/fail2ban/jail.local
+sudo nano /etc/fail2ban/jail.d/99-local-sshd.local
 ```
-
-```ini
+Содержимое файла:
+```text
 [sshd]
 enabled = true
-port = 2587
-# Если ваша система использует systemd для управления логами (по умолчанию в новых версиях Ubuntu),
-# может потребоваться следующая строка, чтобы указать Fail2ban читать журнал systemd, а не файл
+port = 22
 backend = systemd
+findtime = 600
+maxretry = 5
+bantime = 1800
+```
+Числа времени здесь в секундах. backend = systemd читает системный журнал, поэтому logpath не добавляй. Справка Debian по настройкам Fail2ban
+
+2. Проверь конфигурацию и запусти службу. Если первая команда выдаст ошибку, не переходи к перезапуску.
+```bash
+sudo fail2ban-client -t
+```
+```bash
+sudo systemctl restart fail2ban
+```
+```bash
+sudo systemctl enable fail2ban
+```
+```bash
+sudo fail2ban-client status sshd
+```
+```bash
+sudo fail2ban-client get sshd bantime
 ```
 
+Если забанишь себя, зайди в веб-консоль хостинга. Посмотри адрес в `sudo fail2ban-client status sshd`, затем подставь его сюда:
 ```bash
-systemctl restart fail2ban
-```
-```bash
-fail2ban-client status sshd
+sudo fail2ban-client set sshd unbanip ТВОЙ_ВНЕШНИЙ_IP
 ```
