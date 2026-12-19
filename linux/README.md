@@ -45,40 +45,40 @@ timedatectl set-timezone Africa/Nairobi
 ## New user
 
 ```bash
-adduser newuser
+apt install sudo
 ```
 ```bash
-usermod -aG sudo newuser
+adduser mym
 ```
 ```bash
-mkdir -p /home/newuser/.ssh
+usermod -aG sudo mym
 ```
 ```bash
-vi /home/newuser/.ssh/authorized_keys
+install -d -m 700 -o mym -g "$(id -gn mym)" /home/mym/.ssh
 ```
 ```bash
-chmod 700 /home/newuser/.ssh
+nano /home/mym/.ssh/authorized_keys
 ```
 ```bash
-chmod 600 /home/newuser/.ssh/authorized_keys
+chown mym:"$(id -gn mym)" /home/mym/.ssh/authorized_keys
 ```
 ```bash
-chown -R newuser:newuser /home/newuser/.ssh
+chmod 600 /home/mym/.ssh/authorized_keys
 ```
 
-## SSH Port
+## SSH
+
+### UBUNTU
 
 ```bash
 systemctl edit ssh.socket
 ```
-
 ```ini
 [Socket]
 ListenStream=
 ListenStream=0.0.0.0:2222
 ListenStream=[::]:2222
 ```
-
 ```bash
 systemctl daemon-reload
 ```
@@ -92,8 +92,40 @@ systemctl status ssh.socket
 sudo ss -tlnp | grep :2222
 ```
 
+### DEBIAN
+```bash
+nano /etc/ssh/sshd_config.d/00-norah-hardening.conf
+```
+```ini
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+```
+```bash
+/usr/sbin/sshd -t
+/usr/sbin/sshd -T -C user=mym,addr=XX.XX.XX.XX,laddr=192.168.0.3,lport=22 | grep -E '^(pubkeyauthentication|authenticationmethods|passwordauthentication|kbdinteractiveauthentication|permitrootlogin) '
+```
+> где `XX.XX.XX.XX` - IP твоего сервера
+```bash
+systemctl daemon-reload
+```
+```bash
+systemctl reload ssh
+```
+
 ## UFW
 
+```bash
+printf '%s\n' "$SSH_CONNECTION"
+```
+```bash
+sudo ss -lntup
+```
+```bash
+systemctl is-active nftables firewalld ufw
+```
 ```bash
 apt update
 ```
