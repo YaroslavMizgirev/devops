@@ -155,6 +155,61 @@ sudo ufw enable
 sudo ufw status verbose
 ```
 
+### UFW in resque mode
+
+```bash
+mkdir -p /mnt/sysroot
+```
+```bash
+mount -o ro /dev/sda1 /mnt/sysroot
+```
+```bash
+cat /mnt/sysroot/etc/hostname
+```
+```bash
+cat /mnt/sysroot/etc/ufw/user.rules
+```
+1. Разреши запись в подключённый раздел:
+```bash
+mount -o remount,rw /mnt/sysroot
+```
+2. Сохрани резервную копию:
+```bash
+cp -p /mnt/sysroot/etc/ufw/user.rules /mnt/sysroot/etc/ufw/user.rules.bak
+```
+3. Резервная копия у нас уже есть. Проверим:
+```bash
+ls -l /mnt/sysroot/etc/ufw/user.rules.bak
+```
+4. Теперь присвой свой новый IP переменной (замени пример своим адресом):
+```bash
+IP=203.0.113.10
+```
+```bash
+echo "$IP"
+```
+```bash
+sed -e "s|^### tuple ### allow tcp 22 0\.0\.0\.0/0 any [^ ]* in$|### tuple ### allow tcp 22 0.0.0.0/0 any $IP/32 in|" -e "s|^-A ufw-user-input -p tcp --dport 22 -s [^ ]* -j ACCEPT$|-A ufw-user-input -p tcp --dport 22 -s $IP/32 -j ACCEPT|" /mnt/sysroot/etc/ufw/user.rules.bak > /tmp/ufw-new.rules
+```
+Проверь:
+```bash
+diff -u /mnt/sysroot/etc/ufw/user.rules.bak /tmp/ufw-new.rules
+```
+Если diff недоступен:
+```bash
+grep 'tcp 22\|dport 22' /tmp/ufw-new.rules
+```
+Убедись, что в обеих строках указан новый IP и больше ничего не изменено. Только после этого записывай:
+```bash
+cat /tmp/ufw-new.rules > /mnt/sysroot/etc/ufw/user.rules
+```
+```bash
+sync
+```
+```bash
+umount /mnt/sysroot
+```
+
 ## FILE2BAN
 
 ```bash
